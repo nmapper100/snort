@@ -1,0 +1,64 @@
+1. Install & Inspect Snort
+Install Snort: [04:01]
+
+Bash
+apt install snort -y
+List Snort configuration files and directories: [04:31]
+
+Bash
+ls -la /etc/snort
+List prebuilt Snort rule files: [04:43]
+
+Bash
+ls -la /etc/snort/rules
+Check your network interface name (e.g., ens33) and IP address: [05:11]
+
+Bash
+ip a
+2. Configure & Test Snort
+Open the main Snort configuration file: [05:33]
+
+Bash
+nano /etc/snort/snort.conf
+Set ipvar HOME_NET <your_ip>/24 (e.g., 192.168.119.159/24) [05:53] and verify include $RULE_PATH/local.rules is uncommented around line 585 [06:18], then save (Ctrl+O, Enter, Ctrl+X) [06:25].
+
+Validate the Snort configuration: [06:41]
+
+Bash
+snort -T -c /etc/snort/snort.conf
+3. Add Custom Rules & Run Snort (SSH Detection)
+Open the local rules file: [08:00]
+
+Bash
+nano /etc/snort/rules/local.rules
+Paste the SSH alert rule (generated via Snorpy) and save (Ctrl+O, Enter, Ctrl+X) [08:07]:
+
+Plaintext
+alert tcp any any -> 192.168.119.159 22 ( msg:"SSH ALERT "; priority:1; sid:10001; rev:1; )
+Re-test the configuration with the new rule: [08:13]
+
+Bash
+snort -T -c /etc/snort/snort.conf
+Start Snort in live console alert mode: [08:30]
+
+Bash
+snort -q -l /var/log/snort -i ens33 -A console -c /etc/snort/snort.conf
+(Replace ens33 with your interface name if different. Press Ctrl+C when ready to stop monitoring.) [08:59]
+
+4. Add ICMP Rule & Re-run Snort
+Open local.rules again to add a ping (ICMP) rule: [09:31]
+
+Bash
+nano /etc/snort/rules/local.rules
+Add the ICMP rule below the SSH rule and save (Ctrl+O, Enter, Ctrl+X) [09:35]:
+
+Plaintext
+alert icmp any any -> 192.168.119.159 any ( msg:"icmp alert"; priority:2; sid:10002; rev:1; )
+Re-validate the configuration: [09:42]
+
+Bash
+snort -T -c /etc/snort/snort.conf
+Start Snort again to monitor live traffic: [09:49]
+
+Bash
+snort -q -l /var/log/snort -i ens33 -A console -c /etc/snort/snort.conf
